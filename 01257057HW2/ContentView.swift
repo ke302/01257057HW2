@@ -17,6 +17,18 @@ struct ContentView: View {
     
     // 量測 pinned header（Typeone 區域）的 frame
     @State private var headerFrame: CGRect = .zero
+
+    // 將底部小字合併為單一 AttributedString，以保留不同區段的樣式
+    private var footerInfoText: AttributedString {
+        var s1 = AttributedString("Uber 由商家支付行銷和推廣費用，這會影響您可以\n看到的個人化推薦。")
+        s1.font = .system(size: 16)
+
+        var s2 = AttributedString("瞭解詳情或更改設定")
+        s2.font = .system(size: 16)
+        s2.underlineStyle = .single
+
+        return s1 + s2
+    }
     
     var body: some View {
         VStack(spacing: 0) {
@@ -87,7 +99,7 @@ struct ContentView: View {
                                     Typethree(imagethree: "自取", namethree: "自取")
                                     Typethree(imagethree: "優惠方案", namethree: "優惠方案")
                                     Typethree(namethree: "不到30分鐘") // 不放圖
-                                    Typethree(imagethree: "評分最高", namethree: "評分最高", )
+                                    Typethree(imagethree: "評分最高", namethree: "評分最高")
                                     Typethree(imagethree: "評分", namethree: "評分", imagePosition: .all) // 圖在後
                                     Typethree(namethree: "價格", imagePosition: .trailing) // 兩邊都有圖
                                     Typethree(namethree: "飲食限制", imagePosition: .trailing)
@@ -96,10 +108,51 @@ struct ContentView: View {
                             }
                             .contentMargins(.horizontal, 16)
                             .scrollClipDisabled()
+                            .padding(.bottom, 12)
+                            // 精選推薦
+                            typefour(titlename: "Uber Eats 精選推薦", startindex: 0)
+                            //花樣太多懶得做了
+                            typefour(titlename: "您可能會喜歡的地點", startindex: 2)
+                            typefour(titlename: "滿足您的口味", startindex: 5)
+                            typefour(titlename: "趕時間嗎？", startindex: 8)
+                            typefour(titlename: "快速的外送服務", startindex: 3)
+                            typefour(titlename: "全國最愛商家", startindex: 7)
+                            typefour(titlename: "最近瀏覽", startindex: 9)
+                            //所有商店
+                        
+                            HStack {
+                                Text("所有商店")
+                                    .font(.system(size: 20, weight: .medium))
+                                    .padding(.horizontal,14)
+                                    .padding(.vertical,2)
+                                Spacer()
+                            }
+                            .padding(.bottom,4)
+                            storetypetwo(storename: "大店一")
+                            storetypetwo(storename: "大店二")
+                            storetypetwo(storename: "大店三")
+                            storetypetwo(storename: "大店四")
+                            storetypetwo(storename: "大店五")
+                            storetypetwo(storename: "大店六")
+                                .padding(.bottom,16)
+                                .overlay(
+                                    Rectangle()
+                                        .frame(height: 1)
+                                        .foregroundStyle(Color.gray.opacity(0.2)),
+                                    alignment: .bottom
+                                )
+                            
+                            //底下最後的小字
+                            HStack {
+                                Text(footerInfoText)
+                            }
+                            .padding(.horizontal,2)
+                            .padding(.vertical,4)
+                                
+                            
                         }
                         
-                        // 精選推薦
-                        // 您可能喜歡的地點
+                        
                     }
                     //功能類型
                     header: {
@@ -184,9 +237,23 @@ struct ContentView: View {
         }
         // 底部浮動列
         .overlay(alignment: .bottom) {
-            BottomBar()
-                .padding(.horizontal, 12)
-                .padding(.bottom, 8)
+            ZStack(alignment: .bottom) {
+            
+                LinearGradient(
+                    gradient: Gradient(stops: [
+                        .init(color: Color.white.opacity(0.0), location: 0.0),
+                        .init(color: Color.white, location: 0.80) // 30% 高度就變成全白
+                    ]),
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+                .ignoresSafeArea(edges: .bottom)
+                .frame(height: 120) // 稍微加高，白色覆蓋更早更大
+                .allowsHitTesting(false)            // 不攔截手勢，讓內容可捲動
+                BottomBar()
+                    .padding(.horizontal, 12)
+                    .padding(.bottom, 8)
+            }
         }
     }
 }
@@ -230,6 +297,7 @@ struct BottomBar: View {
     }
 }
 
+//底下圖標圓圈大小設定
 struct CircleIconButton: View {
     let imageName: String
     var circleSize: CGFloat = 56   // 外圈的直徑
@@ -383,6 +451,75 @@ struct Typethree: View {
             RoundedRectangle(cornerRadius: 30)
                 .fill(Color.gray.opacity(0.1))
         )
+    }
+}
+//店家類型
+struct typefour: View {
+    var titlename:  String
+    let stores: [String] = ["店一","店二","店三","店四","店五","店六","店七","店八","店九","店十"]
+    var startindex: Int
+    var body: some View {
+        let ordered = Array(stores[startindex..<stores.count] + stores[0..<startindex])
+        VStack(spacing: 0){
+            HStack {
+                Text(titlename)
+                    .font(.system(size: 20, weight: .medium))
+                    .padding(.horizontal,8)
+                    .padding(.vertical,2)
+                Spacer()
+                Image("右展開")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 20, height: 20)
+                    .padding(9)
+                    .background(
+                        Circle()
+                            .fill(Color.gray.opacity(0.1))
+                    )
+                
+            }
+            .padding(.leading, 8)
+            .padding(.trailing, 12)
+            .padding(.bottom, 8)
+            
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 0){
+                    ForEach(ordered, id: \.self){ store in
+                        storetype(storename: store)
+                    }
+                }
+                .padding(.leading,10)
+            }
+        }
+        .padding(.bottom,16)
+        .overlay(
+            Rectangle()
+                .frame(height: 1)
+                .foregroundStyle(Color.gray.opacity(0.2)),
+            alignment: .bottom
+        )
+    }
+}
+//店家圖的大小
+struct storetype: View{
+    var storename: String
+    
+    var body: some View{
+        Image(storename)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 250, height: 200)
+    }
+}
+struct storetypetwo: View{
+    var storename: String
+    
+    var body: some View{
+        Image(storename)
+            .resizable()
+            .scaledToFit()
+            .frame(width: 400, height: 225)
+            .padding(.bottom, 6)
     }
 }
 // 用來把 header 的 frame 往上傳
